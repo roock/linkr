@@ -1,0 +1,50 @@
+<article class="link-card" id="link-{{ link.pk }}">
+  <div class="card-topline">
+    <span class="status-badge status-{{ link.status }}">{{ link.get_status_display }}</span>
+    <time datetime="{{ link.created_at|date:'c' }}">{{ link.created_at|date:"M j, Y" }}</time>
+  </div>
+  <h3><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.title }}</a></h3>
+  <a class="link-url" href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.url|truncatechars:72 }} <span aria-hidden="true">↗</span></a>
+  {% if link.note %}<p class="link-note">{{ link.note|linebreaksbr }}</p>{% endif %}
+  {% if link.tags.all %}
+    <div class="tag-list" aria-label="Tags">
+      {% for tag in link.tags.all %}<span class="tag">#{{ tag.name }}</span>{% endfor %}
+    </div>
+  {% endif %}
+  <div class="card-actions">
+    <form method="post" action="{% url 'link-status' link.pk %}"
+          hx-post="{% url 'link-status' link.pk %}" hx-target="#link-results" hx-swap="innerHTML"
+          hx-include="#link-filters">
+      {% csrf_token %}
+      {% if link.status == "archived" %}
+        <input type="hidden" name="new_status" value="unread">
+        <button class="text-button" type="submit">Restore</button>
+      {% else %}
+        {% if link.status == "unread" %}
+          <input type="hidden" name="new_status" value="read">
+          <button class="text-button" type="submit">Mark as read</button>
+        {% else %}
+          <input type="hidden" name="new_status" value="unread">
+          <button class="text-button" type="submit">Mark unread</button>
+        {% endif %}
+      {% endif %}
+    </form>
+    {% if link.status != "archived" %}
+      <form method="post" action="{% url 'link-status' link.pk %}"
+            hx-post="{% url 'link-status' link.pk %}" hx-target="#link-results" hx-swap="innerHTML"
+            hx-include="#link-filters">
+        {% csrf_token %}
+        <input type="hidden" name="new_status" value="archived">
+        <button class="text-button" type="submit">Archive</button>
+      </form>
+    {% endif %}
+    <a class="text-button" href="{% url 'link-edit' link.pk %}">Edit</a>
+    <form method="post" action="{% url 'link-delete' link.pk %}"
+          hx-post="{% url 'link-delete' link.pk %}" hx-target="#link-results" hx-swap="innerHTML"
+          hx-include="#link-filters"
+          hx-confirm="Remove this link from your library?">
+      {% csrf_token %}
+      <button class="text-button text-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</article>

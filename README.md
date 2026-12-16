@@ -29,10 +29,12 @@ The devcontainer definitions were inspired by <https://github.com/metinsenturk/d
 
 ```sh
 cp .env.example .env
-docker compose up --build
+docker compose up --build -d
+docker compose exec web uv run python manage.py migrate
+docker compose exec web uv run python manage.py runserver 0.0.0.0:8000
 ```
 
-The web process starts automatically and PostgreSQL is available on port 5432.
+Open <http://localhost:8000>. PostgreSQL is available on port 5432.
 
 ### Local Python without Docker
 
@@ -55,4 +57,32 @@ uv run pytest
 uv run python manage.py check
 ```
 
-Django can also use SQLite when `DATABASE_URL` is unset. This is intended for isolated local checks, while development and deployment use PostgreSQL.
+Django can also use SQLite when `DATABASE_URL` is unset. This is intended for
+isolated local checks, while development and deployment use PostgreSQL.
+
+## Using Linkr
+
+- Save a link with its title, a personal note, and comma-separated tags.
+- Search saved links by title, URL, note, or tag and filter by status.
+- Mark links read or unread, archive them, edit their details, or remove them.
+- Linkr stores only the URL and the information you enter; it does not fetch or
+  copy article content.
+
+The MVP has no sign-in and is intended for use only in a trusted local
+environment. Do not expose it to an untrusted network until access is protected.
+
+## Django admin
+
+There is no default admin account. Create one in an interactive terminal:
+
+```sh
+uv run python manage.py createsuperuser
+```
+
+With Docker Compose, allocate a TTY so Django can prompt for the account details:
+
+```sh
+docker compose exec -it web uv run python manage.py createsuperuser
+```
+
+Then sign in at <http://localhost:8000/admin/>.
