@@ -1,0 +1,30 @@
+{% extends "links/base.html" %}
+
+{% block title %}Edit saved link · Linkr{% endblock %}
+
+{% block content %}
+  <div class="edit-page">
+    <a class="back-link" href="{% url 'link-list' %}">← Back to your reading list</a>
+    <section class="save-panel edit-panel">
+      <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
+      <h1>Edit saved link</h1>
+      <p class="panel-copy">Update the details and personal notes for this link.</p>
+      <form method="post" class="link-form">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="field{% if field.errors %} field-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="error-text">{{ error }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">Save changes</button>
+          <a class="button button-quiet" href="{% url 'link-list' %}">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

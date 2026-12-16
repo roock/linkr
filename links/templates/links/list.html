@@ -1,0 +1,71 @@
+{% extends "links/base.html" %}
+
+{% block title %}Reading list · Linkr{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
+      <h1>Keep the good things close.</h1>
+      <p class="intro">Save a link now. Give it the attention it deserves later.</p>
+    </div>
+    <div class="library-count">
+      <strong>{{ total_count }}</strong>
+      <span>saved</span>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <aside class="save-panel">
+      <p class="eyebrow">ADD TO YOUR LIBRARY</p>
+      <h2>Save a link</h2>
+      <p class="panel-copy">Just the link and your own notes. No article text is copied.</p>
+      <form method="post" action="{% url 'link-list' %}" class="link-form">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="field{% if field.errors %} field-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="error-text">{{ error }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+        <button class="button button-primary button-full" type="submit">Save link <span aria-hidden="true">↗</span></button>
+      </form>
+    </aside>
+
+    <section class="library" aria-labelledby="library-title">
+      <div class="library-heading">
+        <div>
+          <p class="eyebrow">THE COLLECTION</p>
+          <h2 id="library-title">Your reading list</h2>
+        </div>
+        <p class="unread-count"><span></span>{{ unread_count }} unread</p>
+      </div>
+
+      <form class="filters" method="get" action="{% url 'link-list' %}"
+            hx-get="{% url 'link-list' %}" hx-target="#link-results"
+            hx-trigger="input changed delay:250ms, search, change"
+            hx-push-url="true" id="link-filters">
+        <label class="search-box">
+          <span class="visually-hidden">Search saved links</span>
+          <span aria-hidden="true">⌕</span>
+          <input type="search" name="q" value="{{ query }}" placeholder="Search links, notes, tags…">
+        </label>
+        <label class="visually-hidden" for="status-filter">Filter by status</label>
+        <select id="status-filter" name="status">
+          <option value="">All links</option>
+          <option value="unread"{% if status == "unread" %} selected{% endif %}>Unread</option>
+          <option value="read"{% if status == "read" %} selected{% endif %}>Read</option>
+          <option value="archived"{% if status == "archived" %} selected{% endif %}>Archived</option>
+        </select>
+        <button class="visually-hidden" type="submit">Search</button>
+      </form>
+
+      <div id="link-results" aria-live="polite">
+        {% include "links/_link_results.html" %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

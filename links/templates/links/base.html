@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>{% block title %}Linkr{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'links/app.css' %}">
+    <script src="{% static 'django_htmx/htmx-2.min.js' %}" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="{% url 'link-list' %}" aria-label="Linkr home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span>linkr</span>
+      </a>
+      <span class="header-note">A quieter corner of the internet</span>
+    </header>
+    <main class="page-shell">
+      {% if messages %}
+        <div class="messages" role="status">
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">Your links stay yours. Stored on your own server.</footer>
+  </body>
+</html>
