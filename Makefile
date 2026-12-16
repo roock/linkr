@@ -1,13 +1,15 @@
 .PHONY: post-create test-tools init sync lint format type-check gitignore freeze dev-tools ensure-ipykernel
 
 # Post-create command: run tool verification, init project, and sync dependencies
-post-create: test-tools init ensure-ipykernel sync start
+post-create: test-tools init ensure-ipykernel sync migrate
 
 start:
-	@echo "Starting project..."
-	uv sync --frozen --dev
-	uv run python manage.py migrate
+	@echo "Starting Django server..."
 	uv run python manage.py runserver 0.0.0.0:8000
+
+migrate:
+	@echo "Running migrations..."
+	uv run python manage.py migrate
 
 # Initialize Python environment with uv and create pyproject.toml if needed
 init:
