@@ -23,6 +23,8 @@ Linkr is a self-hosted read-later application built with Django, HTMX, PostgreSQ
 
 Open <http://localhost:8000>.
 
+The devcontainer definitions were inspired by <https://github.com/metinsenturk/devcontainer-templates/tree/main/src/python-uv>
+
 ### Docker Compose
 
 ```sh

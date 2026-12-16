@@ -19,10 +19,11 @@ services:
   web:
     build:
       context: .
-      dockerfile: .devcontainer/Dockerfile
-    command: uv run python manage.py runserver 0.0.0.0:8000
+      dockerfile: Dockerfile
+    command: sleep infinity  
+    # command: uv run python manage.py runserver 0.0.0.0:8000
     volumes:
-      - .:/workspace
+      - ..:/workspace
     working_dir: /workspace
     ports:
       - "${WEB_PORT:-8000}:8000"
